@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Demo6</title>
+    <style>
+      .container {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+      button {
+        padding: 10px;
+        background-color: black;
+        color: white;
+      }
+      .stroka {
+        width: 60px;
+        height: 60px;
+        font-size: 50px;
+        border: 2px solid black;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Word Masters</h1>
+      <hr />
+      <div class="strokes1" style="display: flex; gap: 10px;">
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+      </div>
+      <div class="strokes2" style="display: flex; gap: 10px;">
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+      </div>
+      <div class="strokes3" style="display: flex; gap: 10px;">
+       <div class="stroka"></div>
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+      </div>
+      <div class="strokes4" style="display: flex; gap: 10px;">
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+      </div>
+      <div class="strokes5" style="display: flex; gap: 10px;">
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+      </div>
+      <div class="strokes6" style="display: flex; gap: 10px;">
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+        <div class="stroka"></div>
+      </div>
+      <button>Bas</button>
+    </div>
+
+    <script>
+const url = "https://words.dev-apis.com/word-of-the-day";
+const boxes = document.querySelectorAll(".stroka");
+
+let secretWord = "";
+let currentIndex = 0; 
+let currentRow = 0;  
+
+async function getWord() {
+    const promise = await fetch(url);
+    const data = await promise.json();
+    secretWord = data.word.toUpperCase();
+}
+getWord();
+
+document.addEventListener("keydown", function (e) {
+    const key = e.key.toUpperCase();
+
+    if (key.length === 1 && key >= "A" && key <= "Z") {
+        if (currentIndex < (currentRow + 1) * 5) {
+            boxes[currentIndex].textContent = key;
+            currentIndex++;
+        }
+    }
+
+    if (e.key === "Backspace") {
+        if (currentIndex > currentRow * 5) {
+            currentIndex--;
+            boxes[currentIndex].textContent = "";
+        }
+    }
+    if (e.key === "Enter") {
+        if (currentIndex === (currentRow + 1) * 5) {
+            checkGuess();
+        }
+    }
+});
+function checkGuess() {
+    const start = currentRow * 5;
+    const currentGuess = [];
+    
+    for (let i = 0; i < 5; i++) {
+        currentGuess.push(boxes[start + i].textContent);
+    }
+
+    const guessString = currentGuess.join("");
+
+    for (let i = 0; i < 5; i++) {
+        const letter = currentGuess[i];
+        const tile = boxes[start + i];
+
+        if (letter === secretWord[i]) {
+            tile.style.backgroundColor = "green";
+            tile.style.color = "white";
+        } else if (secretWord.includes(letter)) {
+            tile.style.backgroundColor = "white";
+            tile.style.color = "white";
+        } else {
+            tile.style.backgroundColor = "red"; 
+            tile.style.color = "white";
+        }
+    }
+
+    if (guessString === secretWord) {
+        alert("You won! Your prize is nothing");
+    } else {
+        currentRow++;
+    }
+}
+    </script>
+  </body>
+</html>
